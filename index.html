@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owen Whitaker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #ede8de;
+      --bg-surface: #f7f5f0;
+      --bg-elevated: #ffffff;
+      --text: #1c1c1c;
+      --text-dim: #5a5650;
+      --text-faint: #8f8981;
+      --accent: #1d5a7a;
+      --accent-light: #3cb4cc;
+      --accent-subtle: rgba(29, 90, 122, 0.06);
+      --accent-hover: rgba(29, 90, 122, 0.1);
+      --border: #d9d4ca;
+      --border-hover: #1d5a7a;
+      --placeholder-bg: rgba(29, 90, 122, 0.03);
+      --placeholder-border: #c2bcb0;
+      --gap: 10px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-weight: 300;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+    }
+
+    /* Subtle grain */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 256px 256px;
+    }
+
+    /* ── GRID FRAME ── */
+    .frame {
+      height: 100vh;
+      width: 100vw;
+      padding: var(--gap);
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr 0.8fr;
+      grid-template-rows: auto 1fr 0.7fr 0.85fr 0.5fr;
+      gap: var(--gap);
+    }
+
+    /* ── TILE BASE ── */
+    .tile {
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(40px) saturate(1.4);
+      -webkit-backdrop-filter: blur(40px) saturate(1.4);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 20px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.02);
+    }
+
+    .tile:hover {
+      background: rgba(255, 255, 255, 0.6);
+      border-color: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06), 0 12px 40px rgba(0, 0, 0, 0.04);
+    }
+
+    .tile.anim-done {
+      transition: border-color 0.3s, box-shadow 0.3s, background 0.3s, transform 0.12s ease-out;
+      will-change: transform;
+    }
+
+    .tile-label {
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    /* ── NAME TILE ── */
+    .tile-name {
+      grid-column: 1 / 3;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: none;
+      box-shadow: none;
+      justify-content: center;
+      padding: 1.5rem 2rem;
+    }
+
+    .tile-name:hover { background: transparent; border-color: transparent; box-shadow: none; }
+
+    .tile-name h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .tile-name h1 .first {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .tile-name .tagline {
+      margin-top: 0.75rem;
+      color: var(--text-dim);
+      font-size: clamp(0.8rem, 1.1vw, 1rem);
+      max-width: 500px;
+      font-style: italic;
+    }
+
+    .tile-name .tagline .placeholder {
+      border: 1px dashed rgba(29, 90, 122, 0.2);
+      background: rgba(255, 255, 255, 0.3);
+      padding: 0.5rem 0.75rem;
+      border-radius: 10px;
+      display: inline-block;
+    }
+
+    /* ── ABOUT TILE ── */
+    .tile-about {
+      grid-column: 3 / 5;
+      justify-content: center;
+    }
+
+    .tile-about .about-text {
+      color: var(--text-dim);
+      font-size: clamp(0.75rem, 0.95vw, 0.9rem);
+      line-height: 1.7;
+    }
+
+    .tile-about .placeholder {
+      border: 1px dashed rgba(29, 90, 122, 0.15);
+      background: rgba(255, 255, 255, 0.3);
+      padding: 1rem;
+      border-radius: 12px;
+      font-style: italic;
+      color: var(--text-faint);
+      font-size: 0.8rem;
+      line-height: 1.8;
+    }
+
+    /* ── PROJECT TILES ── */
+    .tile-project { position: relative; }
+
+    .tile-project::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--accent), var(--accent-light), transparent);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .tile-project:hover::before { opacity: 1; }
+
+    .project-num {
+      font-family: 'Instrument Serif', serif;
+      font-size: 2.5rem;
+      color: var(--accent);
+      opacity: 0.1;
+      line-height: 1;
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+    }
+
+    .project-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .project-icon-inline {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: cover;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+      flex-shrink: 0;
+    }
+
+    .tile-project h3 {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+      letter-spacing: -0.01em;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .tile-project .desc {
+      color: var(--text-dim);
+      font-size: clamp(0.7rem, 0.85vw, 0.82rem);
+      line-height: 1.6;
+      margin-bottom: 0.75rem;
+      flex: 1;
+    }
+
+    .project-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .project-status .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    .tile-project .features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .tile-project .features li {
+      color: var(--text-dim);
+      font-size: clamp(0.65rem, 0.75vw, 0.75rem);
+      padding-left: 0.75rem;
+      position: relative;
+    }
+
+    .tile-project .features li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--accent-light);
+    }
+
+    .tech-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: auto;
+    }
+
+    .tech-pills span {
+      font-size: 0.6rem;
+      padding: 0.2rem 0.55rem;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 100px;
+      color: var(--text-faint);
+      letter-spacing: 0.02em;
+      background: rgba(255, 255, 255, 0.35);
+      transition: border-color 0.3s, color 0.3s, background 0.3s;
+    }
+
+    .tech-pills span:hover {
+      border-color: rgba(29, 90, 122, 0.3);
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    /* PrayingForYou */
+    .tile-pray {
+      grid-column: 1 / 3;
+      grid-row: 2 / 3;
+    }
+
+    .tile-lux .project-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      flex: 1;
+    }
+
+    .tile-pray .project-inner {
+      display: grid;
+      grid-template-columns: 1fr 0.8fr 1fr;
+      gap: 1.5rem;
+      flex: 1;
+    }
+
+    .tile-pray .project-inner .left,
+    .tile-lux .project-inner .left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tile-pray .project-inner .right,
+    .tile-lux .project-inner .right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .tile-pray .project-inner .right h4,
+    .tile-lux .project-inner .right h4 {
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    /* ── SCREENSHOTS ── */
+    .screenshots {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .screenshot {
+      position: absolute;
+      height: 85%;
+      width: auto;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      object-fit: contain;
+      transition: transform 0.3s ease;
+    }
+
+    .screenshot.s1 {
+      transform: rotate(-6deg) translateX(-30%);
+      z-index: 1;
+    }
+
+    .screenshot.s2 {
+      transform: rotate(0deg);
+      z-index: 3;
+    }
+
+    .screenshot.s3 {
+      transform: rotate(6deg) translateX(30%);
+      z-index: 2;
+    }
+
+    .tile-pray:hover .screenshot.s1 {
+      transform: rotate(-8deg) translateX(-40%);
+    }
+
+    .tile-pray:hover .screenshot.s2 {
+      transform: rotate(0deg) translateY(-3%);
+    }
+
+    .tile-pray:hover .screenshot.s3 {
+      transform: rotate(8deg) translateX(40%);
+    }
+
+    /* Lux */
+    .tile-lux {
+      grid-column: 3 / 5;
+      grid-row: 2 / 3;
+    }
+
+    /* ── SUPGRADES TILE ── */
+    .tile-supgrades {
+      grid-column: 1 / 3;
+      grid-row: 3 / 4;
+      cursor: pointer;
+    }
+
+    .tile-supgrades .supgrades-inner {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      flex: 1;
+    }
+
+    .tile-supgrades .supgrades-logo {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+    }
+
+    .tile-supgrades .supgrades-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tile-supgrades h3 {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(1.2rem, 1.6vw, 1.5rem);
+      letter-spacing: -0.01em;
+      margin-bottom: 0.25rem;
+      color: var(--text);
+    }
+
+    .tile-supgrades .supgrades-role {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .tile-supgrades .desc {
+      color: var(--text-dim);
+      font-size: clamp(0.7rem, 0.82vw, 0.8rem);
+      line-height: 1.6;
+    }
+
+    .tile-supgrades .supgrades-stats {
+      display: flex;
+      gap: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .tile-supgrades .stat {
+      text-align: center;
+    }
+
+    .tile-supgrades .stat-num {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(1.4rem, 2vw, 2rem);
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .tile-supgrades .stat-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-top: 0.2rem;
+    }
+
+    .tile-supgrades::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(to right, #f33, #ff6655, transparent);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .tile-supgrades:hover::before { opacity: 1; }
+
+    /* ── EDUCATION TILE ── */
+    .tile-education {
+      grid-column: 3 / 5;
+      grid-row: 3 / 4;
+    }
+
+    .tile-education h3 {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(1rem, 1.3vw, 1.25rem);
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .tile-education h3 em { color: var(--accent); }
+
+    .edu-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .edu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+    }
+
+    .edu-item .edu-school {
+      font-size: clamp(0.7rem, 0.82vw, 0.82rem);
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .edu-item .edu-detail {
+      font-size: clamp(0.6rem, 0.72vw, 0.72rem);
+      color: var(--text-faint);
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* ── SKILLS TILES ── */
+    .tile-skills-ai  { grid-column: 1 / 2; grid-row: 4 / 5; }
+    .tile-skills-apple { grid-column: 2 / 3; grid-row: 4 / 5; }
+    .tile-skills-web { grid-column: 3 / 4; grid-row: 4 / 5; }
+
+    .skill-category-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(1rem, 1.3vw, 1.3rem);
+      margin-bottom: 0.75rem;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .skill-category-title em { color: var(--accent); }
+
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      flex: 1;
+      align-content: start;
+    }
+
+    .skill-tag {
+      padding: 0.4rem 0.8rem;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 8px;
+      font-size: clamp(0.65rem, 0.78vw, 0.78rem);
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.4);
+      transition: all 0.3s;
+      cursor: default;
+    }
+
+    .skill-tag:hover {
+      border-color: rgba(29, 90, 122, 0.3);
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    /* ── PHILOSOPHY TILE ── */
+    .tile-philosophy {
+      grid-column: 4 / 5;
+      grid-row: 4 / 5;
+      justify-content: center;
+      background: rgba(29, 90, 122, 0.85);
+      backdrop-filter: blur(40px) saturate(1.4);
+      -webkit-backdrop-filter: blur(40px) saturate(1.4);
+      border-color: rgba(29, 90, 122, 0.6);
+    }
+
+    .tile-philosophy:hover {
+      background: rgba(29, 90, 122, 0.9);
+      border-color: rgba(29, 90, 122, 0.7);
+      box-shadow: 0 4px 20px rgba(29, 90, 122, 0.15);
+    }
+
+    .tile-philosophy .tile-label {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .tile-philosophy blockquote {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 1.3vw, 1.3rem);
+      line-height: 1.5;
+      color: #fff;
+    }
+
+    .tile-philosophy blockquote em {
+      color: var(--accent-light);
+      font-style: italic;
+    }
+
+    .tile-philosophy .attribution {
+      margin-top: 0.75rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.4);
+      font-style: normal;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── CONTACT TILES ── */
+    .tile-contact {
+      justify-content: center;
+      align-items: center;
+      text-decoration: none;
+      text-align: center;
+      transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+
+    .tile-contact:hover {
+      background: rgba(255, 255, 255, 0.7);
+      border-color: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .tile-contact .contact-icon {
+      width: 28px;
+      height: 28px;
+      margin: 0 auto 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: rgba(29, 90, 122, 0.08);
+    }
+
+    .tile-contact .contact-icon svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tile-contact .contact-name {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 0.15rem;
+    }
+
+    .tile-contact .contact-value {
+      font-size: clamp(0.65rem, 0.8vw, 0.78rem);
+      color: var(--text-faint);
+      font-style: italic;
+    }
+
+    /* ── PROJECT DETAIL OVERLAY ── */
+    .tile-project { cursor: pointer; }
+
+    .detail-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .detail-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .detail-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(200, 195, 185, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .detail-panel {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(40px) saturate(1.4);
+      -webkit-backdrop-filter: blur(40px) saturate(1.4);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 24px;
+      padding: 3rem;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08), 0 2px 12px rgba(0, 0, 0, 0.04);
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .detail-overlay.open .detail-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .detail-close {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+      z-index: 2;
+    }
+
+    .detail-close:hover {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: rgba(29, 90, 122, 0.3);
+    }
+
+    .detail-close svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--text-dim);
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .detail-header .detail-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      object-fit: cover;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      flex-shrink: 0;
+    }
+
+    .detail-header .detail-title-group h2 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .detail-header .detail-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-top: 0.35rem;
+    }
+
+    .detail-header .detail-status .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .detail-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+    }
+
+    .detail-body .detail-left p {
+      color: var(--text-dim);
+      font-size: 0.95rem;
+      line-height: 1.8;
+      margin-bottom: 1.5rem;
+    }
+
+    .detail-body .detail-left .tech-pills {
+      margin-top: 0;
+    }
+
+    .detail-body .detail-left .tech-pills span {
+      font-size: 0.72rem;
+      padding: 0.3rem 0.7rem;
+    }
+
+    .detail-body .detail-right h4 {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 0.6rem;
+    }
+
+    .detail-body .detail-right h4:not(:first-child) {
+      margin-top: 1.25rem;
+    }
+
+    .detail-body .detail-right ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .detail-body .detail-right li {
+      color: var(--text-dim);
+      font-size: 0.88rem;
+      padding-left: 1rem;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    .detail-body .detail-right li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.6em;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent-light);
+    }
+
+    .detail-screenshots {
+      margin-top: 2.5rem;
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+
+    .detail-screenshots img {
+      height: 320px;
+      width: auto;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 700px) {
+      .detail-panel { padding: 2rem 1.5rem; }
+      .detail-body { grid-template-columns: 1fr; gap: 1.5rem; }
+      .detail-screenshots img { height: 220px; }
+    }
+
+    /* ── ENTRANCE ANIMATIONS ── */
+    .tile {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+      animation: tileIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .tile.anim-done {
+      animation: none;
+      opacity: 1;
+      transform: perspective(600px) rotateX(0deg) rotateY(0deg) scale(1);
+    }
+
+    @keyframes tileIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .tile:nth-child(1)  { animation-delay: 0.0s; }
+    .tile:nth-child(2)  { animation-delay: 0.04s; }
+    .tile:nth-child(3)  { animation-delay: 0.08s; }
+    .tile:nth-child(4)  { animation-delay: 0.12s; }
+    .tile:nth-child(5)  { animation-delay: 0.16s; }
+    .tile:nth-child(6)  { animation-delay: 0.18s; }
+    .tile:nth-child(7)  { animation-delay: 0.2s; }
+    .tile:nth-child(8)  { animation-delay: 0.22s; }
+    .tile:nth-child(9)  { animation-delay: 0.24s; }
+    .tile:nth-child(10) { animation-delay: 0.26s; }
+    .tile:nth-child(11) { animation-delay: 0.28s; }
+    .tile:nth-child(12) { animation-delay: 0.3s; }
+    .tile:nth-child(13) { animation-delay: 0.32s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) {
+      .frame {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto;
+        overflow-y: auto;
+        height: auto;
+        min-height: 100vh;
+      }
+
+      body { overflow: auto; }
+
+      .tile-name { grid-column: 1 / -1; }
+      .tile-about { grid-column: 1 / -1; }
+      .tile-pray { grid-column: 1 / -1; grid-row: auto; }
+      .tile-lux { grid-column: 1 / -1; grid-row: auto; }
+      .tile-supgrades { grid-column: 1 / -1; grid-row: auto; }
+      .tile-education { grid-column: 1 / -1; grid-row: auto; }
+      .tile-skills-ai { grid-column: auto; grid-row: auto; }
+      .tile-skills-apple { grid-column: auto; grid-row: auto; }
+      .tile-skills-web { grid-column: auto; grid-row: auto; }
+      .tile-philosophy { grid-column: auto; grid-row: auto; }
+      .tile-contact { grid-row: auto; }
+      .tile-contact[style] { grid-column: 1 / -1 !important; }
+    }
+
+    @media (max-width: 700px) {
+      :root { --gap: 8px; }
+
+      .frame {
+        grid-template-columns: 1fr;
+        padding: var(--gap);
+      }
+
+      .tile {
+        grid-column: 1 !important;
+        padding: 1.25rem;
+      }
+
+      .tile-supgrades .supgrades-inner { flex-direction: column; text-align: center; }
+      .tile-supgrades .supgrades-stats { justify-content: center; }
+
+      .tile-pray .project-inner { grid-template-columns: 1fr; }
+      .tile-lux .project-inner { grid-template-columns: 1fr; }
+      .screenshots { min-height: 180px; position: relative; }
+      .screenshot { height: 160px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="frame">
+
+    <!-- NAME -->
+    <div class="tile tile-name">
+      <h1><span class="first">Owen</span> Whitaker</h1>
+      <div class="tagline">
+        Building thoughtful software at the intersection of faith, entrepreneurship, and engineering.
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="tile tile-about">
+      <div class="tile-label">About</div>
+      <div class="about-text">
+        Computer Science student at the University of Oklahoma. Founder of Supgrades LLC, building privacy-first iOS apps and AI agent infrastructure. Leads worship at the OU Baptist Collegiate Ministry. Driven by intellectual curiosity, entrepreneurial spirit, and faith.
+      </div>
+    </div>
+
+    <!-- PROJECT: PrayingForYou -->
+    <div class="tile tile-project tile-pray">
+      <div class="tile-label">Selected Work</div>
+      <div class="project-inner">
+        <div class="left">
+          <div class="project-title-row">
+            <img src="prayingforyou-icon.png" alt="PrayingForYou" class="project-icon-inline">
+            <h3>PrayingForYou</h3>
+          </div>
+          <div class="project-status">
+            <span class="dot"></span>
+            Live on App Store
+          </div>
+          <p class="desc">
+            An iOS app helping Christians organize and follow through on prayer commitments. Privacy-first &mdash; all data stays on device, no account required.
+          </p>
+          <div class="tech-pills">
+            <span>Swift</span>
+            <span>SwiftUI</span>
+            <span>SwiftData</span>
+            <span>WidgetKit</span>
+            <span>UserNotifications</span>
+          </div>
+        </div>
+        <div class="right">
+          <h4>Key Features</h4>
+          <ul class="features">
+            <li>All data stored locally on device</li>
+            <li>Serverless sharing via deep links</li>
+            <li>Home screen widgets with WidgetKit</li>
+            <li>Smart reminder scheduling &amp; recurrence</li>
+            <li>Prayer folders &amp; organization</li>
+            <li>Onboarding flow &amp; archived prayers</li>
+          </ul>
+        </div>
+        <div class="screenshots">
+          <img src="pfy-screen-1.png" alt="Prayer list" class="screenshot s1">
+          <img src="pfy-screen-2.png" alt="Prayer detail" class="screenshot s2">
+          <img src="pfy-screen-3.png" alt="Reminders" class="screenshot s3">
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT: Lux -->
+    <div class="tile tile-project tile-lux">
+      <div class="tile-label">Selected Work</div>
+      <span class="project-num">02</span>
+      <div class="project-inner">
+        <div class="left">
+          <h3>Lux</h3>
+          <div class="project-status">
+            <span class="dot"></span>
+            Active Development
+          </div>
+          <p class="desc">
+            AI agent tools for the OpenClaw framework &mdash; semantic memory with biologically-inspired decay and real-time monitoring dashboards.
+          </p>
+          <div class="tech-pills">
+            <span>Node.js</span>
+            <span>TypeScript</span>
+            <span>LanceDB</span>
+            <span>Transformers.js</span>
+            <span>WebSocket</span>
+            <span>React</span>
+            <span>Express</span>
+          </div>
+        </div>
+        <div class="right">
+          <h4>Components</h4>
+          <ul class="features">
+            <li>brAIn &mdash; semantic memory with vector search</li>
+            <li>Agent Dashboard &mdash; real-time WebSocket monitoring</li>
+            <li>LOAD &mdash; lightweight agent overview</li>
+          </ul>
+          <h4 style="margin-top: 0.5rem;">Highlights</h4>
+          <ul class="features">
+            <li>Local-first, no API keys required</li>
+            <li>Hybrid retrieval: semantic + knowledge graph</li>
+            <li>Obsidian-compatible markdown storage</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUPGRADES -->
+    <div class="tile tile-project tile-supgrades">
+      <div class="tile-label">Business</div>
+      <div class="supgrades-inner">
+        <img src="supgrades-logo.svg" alt="Supgrades" class="supgrades-logo">
+        <div class="supgrades-info">
+          <h3>Supgrades, LLC</h3>
+          <div class="supgrades-role">CEO &amp; Founder &mdash; Since 2020</div>
+          <p class="desc">Innovative add-on products designed in CAD and manufactured on one of Oklahoma's largest 3D printer farms. Sold across major channels including Amazon.</p>
+        </div>
+        <div class="supgrades-stats">
+          <div class="stat">
+            <div class="stat-num">49+</div>
+            <div class="stat-label">Printers</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">5+</div>
+            <div class="stat-label">Years</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDUCATION -->
+    <div class="tile tile-education">
+      <div class="tile-label">Education</div>
+      <h3>University of <em>Oklahoma</em></h3>
+      <div class="edu-items">
+        <div class="edu-item">
+          <span class="edu-school">B.S. Computer Science</span>
+          <span class="edu-detail">2024 &ndash; Present</span>
+        </div>
+        <div class="edu-item">
+          <span class="edu-school">Edmond Memorial HS &mdash; Valedictorian</span>
+          <span class="edu-detail">4.714 GPA &middot; 35 ACT</span>
+        </div>
+        <div class="edu-item">
+          <span class="edu-school">Francis Tuttle Engineering Academy</span>
+          <span class="edu-detail">Engineering Student of the Year</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SKILLS: AI -->
+    <div class="tile tile-skills-ai">
+      <div class="tile-label">Skills</div>
+      <div class="skill-category-title"><em>AI</em> &amp; Intelligent Systems</div>
+      <div class="skills-list">
+        <div class="skill-tag">Vector Databases</div>
+        <div class="skill-tag">LanceDB</div>
+        <div class="skill-tag">Semantic Search</div>
+        <div class="skill-tag">Embeddings</div>
+        <div class="skill-tag">Transformers.js</div>
+        <div class="skill-tag">Knowledge Graphs</div>
+        <div class="skill-tag">Agent Architecture</div>
+        <div class="skill-tag">Claude Code</div>
+        <div class="skill-tag">Prompt Engineering</div>
+      </div>
+    </div>
+
+    <!-- SKILLS: Apple -->
+    <div class="tile tile-skills-apple">
+      <div class="tile-label">Skills</div>
+      <div class="skill-category-title"><em>iOS</em> &amp; Apple Platforms</div>
+      <div class="skills-list">
+        <div class="skill-tag">Swift</div>
+        <div class="skill-tag">SwiftUI</div>
+        <div class="skill-tag">SwiftData</div>
+        <div class="skill-tag">WidgetKit</div>
+        <div class="skill-tag">UserNotifications</div>
+      </div>
+    </div>
+
+    <!-- SKILLS: Web -->
+    <div class="tile tile-skills-web">
+      <div class="tile-label">Skills</div>
+      <div class="skill-category-title"><em>Web</em> &amp; Backend</div>
+      <div class="skills-list">
+        <div class="skill-tag">TypeScript</div>
+        <div class="skill-tag">Node.js</div>
+        <div class="skill-tag">React</div>
+        <div class="skill-tag">Express</div>
+        <div class="skill-tag">WebSocket</div>
+        <div class="skill-tag">Cloudflare Workers</div>
+      </div>
+    </div>
+
+    <!-- PHILOSOPHY -->
+    <div class="tile tile-philosophy">
+      <div class="tile-label">Ethos</div>
+      <blockquote>
+        Local-first, <em>privacy-respecting</em> software &amp; intelligent systems.
+      </blockquote>
+      <div class="attribution">&mdash; Design philosophy</div>
+    </div>
+
+    <!-- CONTACT TILES -->
+    <a href="mailto:owenwhitaker@gmail.com" class="tile tile-contact" style="grid-column: 1 / 3;">
+      <div class="contact-icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 4l10 9 10-9"/></svg>
+      </div>
+      <div class="contact-name">Email</div>
+      <div class="contact-value">owenwhitaker@gmail.com</div>
+    </a>
+
+    <a href="https://github.com/OwenWhitaker" target="_blank" rel="noopener" class="tile tile-contact">
+      <div class="contact-icon">
+        <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+      </div>
+      <div class="contact-name">GitHub</div>
+      <div class="contact-value">OwenWhitaker</div>
+    </a>
+
+    <a href="https://www.linkedin.com/in/owenwhitaker/" target="_blank" rel="noopener" class="tile tile-contact">
+      <div class="contact-icon">
+        <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+      </div>
+      <div class="contact-name">LinkedIn</div>
+      <div class="contact-value">owenwhitaker</div>
+    </a>
+
+  </div>
+
+  <!-- DETAIL: PrayingForYou -->
+  <div class="detail-overlay" id="detail-pray">
+    <div class="detail-backdrop"></div>
+    <div class="detail-panel">
+      <button class="detail-close">
+        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="detail-header">
+        <img src="prayingforyou-icon.png" alt="PrayingForYou" class="detail-icon">
+        <div class="detail-title-group">
+          <h2>PrayingForYou</h2>
+          <div class="detail-status">
+            <span class="dot"></span>
+            Live on App Store
+          </div>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-left">
+          <p>An iOS app helping Christians organize and follow through on prayer commitments. Privacy-first by design &mdash; all data stays on your device, no account required. Share prayers with others through serverless deep links, stay on track with smart reminders, and keep everything organized with folders and archives.</p>
+          <div class="tech-pills">
+            <span>Swift</span>
+            <span>SwiftUI</span>
+            <span>SwiftData</span>
+            <span>WidgetKit</span>
+            <span>UserNotifications</span>
+          </div>
+        </div>
+        <div class="detail-right">
+          <h4>Key Features</h4>
+          <ul>
+            <li>Privacy-first &mdash; all data stored locally on device</li>
+            <li>Serverless sharing via deep links</li>
+            <li>Home screen widgets with WidgetKit</li>
+            <li>Smart reminder scheduling &amp; recurrence</li>
+            <li>Prayer folders &amp; organization</li>
+            <li>Onboarding flow &amp; archived prayers</li>
+          </ul>
+        </div>
+      </div>
+      <div class="detail-screenshots">
+        <img src="pfy-screen-1.png" alt="Prayer list">
+        <img src="pfy-screen-2.png" alt="Prayer detail">
+        <img src="pfy-screen-3.png" alt="Reminders">
+      </div>
+      <div style="margin-top: 1.5rem; text-align: center;">
+        <a href="https://apps.apple.com/us/app/prayingforyou/id6759826914" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.5rem; background: var(--accent); color: #fff; text-decoration: none; border-radius: 10px; font-size: 0.85rem; font-weight: 400; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          View on App Store
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL: Supgrades -->
+  <div class="detail-overlay" id="detail-supgrades">
+    <div class="detail-backdrop"></div>
+    <div class="detail-panel">
+      <button class="detail-close">
+        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="detail-header">
+        <img src="supgrades-logo.svg" alt="Supgrades" class="detail-icon">
+        <div class="detail-title-group">
+          <h2>Supgrades, LLC</h2>
+          <div class="detail-status">
+            <span class="dot"></span>
+            CEO &amp; Founder &mdash; Since September 2020
+          </div>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-left">
+          <p>Launched in 2020 with the ambition to revolutionize people's everyday lives with innovative, add-on products. Leveraging CAD design and a robust 3D printer farm of 49+ printers &mdash; one of the largest in Oklahoma &mdash; we shape ideas into tangible enhancements. Products are sold across major sales channels including Amazon.</p>
+          <div class="tech-pills">
+            <span>CAD Design</span>
+            <span>3D Printing</span>
+            <span>Amazon FBA</span>
+            <span>Product Design</span>
+            <span>E-commerce</span>
+            <span>Manufacturing</span>
+          </div>
+        </div>
+        <div class="detail-right">
+          <h4>Highlights</h4>
+          <ul>
+            <li>49+ printer farm &mdash; one of the largest in Oklahoma</li>
+            <li>Products sold on Amazon and other major channels</li>
+            <li>End-to-end from CAD design to manufacturing to fulfillment</li>
+            <li>Founded at age 15, running for 5+ years</li>
+            <li>Innovative add-on products for everyday life</li>
+          </ul>
+          <h4>Skills Applied</h4>
+          <ul>
+            <li>CAD modeling and industrial design</li>
+            <li>Supply chain and inventory management</li>
+            <li>E-commerce operations and marketing</li>
+            <li>Business strategy and customer development</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL: Lux -->
+  <div class="detail-overlay" id="detail-lux">
+    <div class="detail-backdrop"></div>
+    <div class="detail-panel">
+      <button class="detail-close">
+        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="detail-header">
+        <div class="detail-title-group">
+          <h2>Lux</h2>
+          <div class="detail-status">
+            <span class="dot"></span>
+            Active Development
+          </div>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-left">
+          <p>A suite of AI agent tools for the OpenClaw framework. Lux provides semantic memory augmentation with biologically-inspired decay, knowledge graph integration, and real-time monitoring dashboards. Everything runs locally &mdash; no API keys required. Memory is stored as Obsidian-compatible markdown for full portability.</p>
+          <div class="tech-pills">
+            <span>Node.js</span>
+            <span>TypeScript</span>
+            <span>LanceDB</span>
+            <span>Transformers.js</span>
+            <span>WebSocket</span>
+            <span>React</span>
+            <span>Express</span>
+          </div>
+        </div>
+        <div class="detail-right">
+          <h4>Components</h4>
+          <ul>
+            <li>brAIn &mdash; semantic memory with vector search &amp; knowledge graphs</li>
+            <li>Agent Dashboard &mdash; real-time WebSocket monitoring</li>
+            <li>LOAD &mdash; lightweight agent overview dashboard</li>
+          </ul>
+          <h4>Highlights</h4>
+          <ul>
+            <li>Local-first &mdash; no API keys required</li>
+            <li>Biologically-inspired memory decay</li>
+            <li>Hybrid retrieval: semantic + knowledge graph</li>
+            <li>Obsidian-compatible markdown storage</li>
+            <li>Real-time dashboards via WebSocket</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MAX_TILT = 4;
+
+    // Detail overlays
+    const pairs = [
+      ['.tile-pray', '#detail-pray'],
+      ['.tile-lux', '#detail-lux'],
+      ['.tile-supgrades', '#detail-supgrades'],
+    ];
+
+    pairs.forEach(([cardSel, overlaySel]) => {
+      const card = document.querySelector(cardSel);
+      const overlay = document.querySelector(overlaySel);
+      if (!card || !overlay) return;
+
+      card.addEventListener('click', () => {
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+
+      overlay.querySelector('.detail-backdrop').addEventListener('click', () => {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+
+      overlay.querySelector('.detail-close').addEventListener('click', () => {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.detail-overlay.open').forEach(o => {
+          o.classList.remove('open');
+          document.body.style.overflow = '';
+        });
+      }
+    });
+
+    // Tilt
+    document.querySelectorAll('.tile:not(.tile-name)').forEach(tile => {
+      tile.addEventListener('animationend', () => {
+        tile.classList.add('anim-done');
+      });
+
+      tile.addEventListener('mousemove', e => {
+        const rect = tile.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        const rotateY = (x - 0.5) * MAX_TILT * 2;
+        const rotateX = (0.5 - y) * MAX_TILT * 2;
+        tile.style.transform =
+          `perspective(600px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+      });
+
+      tile.addEventListener('mouseleave', () => {
+        tile.style.transform =
+          'perspective(600px) rotateX(0deg) rotateY(0deg) scale(1)';
+      });
+    });
+  </script>
+
+</body>
+</html>
