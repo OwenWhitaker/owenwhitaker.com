@@ -327,7 +327,7 @@
       grid-row: 2 / 3;
     }
 
-    .tile-lux .project-inner {
+    .tile-campusclaw .project-inner {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 1.5rem;
@@ -342,20 +342,20 @@
     }
 
     .tile-pray .project-inner .left,
-    .tile-lux .project-inner .left {
+    .tile-campusclaw .project-inner .left {
       display: flex;
       flex-direction: column;
     }
 
     .tile-pray .project-inner .right,
-    .tile-lux .project-inner .right {
+    .tile-campusclaw .project-inner .right {
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
     }
 
     .tile-pray .project-inner .right h4,
-    .tile-lux .project-inner .right h4 {
+    .tile-campusclaw .project-inner .right h4 {
       font-size: 0.6rem;
       font-weight: 500;
       letter-spacing: 0.12em;
@@ -409,8 +409,8 @@
       transform: rotate(8deg) translateX(40%);
     }
 
-    /* Lux */
-    .tile-lux {
+    /* CampusClaw */
+    .tile-campusclaw {
       grid-column: 3 / 5;
       grid-row: 2 / 3;
     }
@@ -934,7 +934,7 @@
       .tile-name { grid-column: 1 / -1; }
       .tile-about { grid-column: 1 / -1; }
       .tile-pray { grid-column: 1 / -1; grid-row: auto; }
-      .tile-lux { grid-column: 1 / -1; grid-row: auto; }
+      .tile-campusclaw { grid-column: 1 / -1; grid-row: auto; }
       .tile-supgrades { grid-column: 1 / -1; grid-row: auto; }
       .tile-education { grid-column: 1 / -1; grid-row: auto; }
       .tile-skills-ai { grid-column: auto; grid-row: auto; }
@@ -962,7 +962,7 @@
       .tile-supgrades .supgrades-stats { justify-content: center; }
 
       .tile-pray .project-inner { grid-template-columns: 1fr; }
-      .tile-lux .project-inner { grid-template-columns: 1fr; }
+      .tile-campusclaw .project-inner { grid-template-columns: 1fr; }
       .screenshots { min-height: 180px; position: relative; }
       .screenshot { height: 160px; }
     }
@@ -1035,42 +1035,41 @@
       </div>
     </div>
 
-    <!-- PROJECT: Lux -->
-    <div class="tile tile-project tile-lux">
+    <!-- PROJECT: CampusClaw -->
+    <div class="tile tile-project tile-campusclaw">
       <div class="tile-label">Selected Work</div>
       <span class="project-num">02</span>
       <div class="project-inner">
         <div class="left">
-          <h3>Lux</h3>
+          <h3>CampusClaw</h3>
           <div class="project-status">
             <span class="dot"></span>
-            Active Development
+            Live &mdash; campusclaw.ai
           </div>
           <p class="desc">
-            AI agent tools for the OpenClaw framework &mdash; semantic memory with biologically-inspired decay and real-time monitoring dashboards.
+            An AI academic companion for college students at the University of Oklahoma. Connects to Canvas LMS, Google Calendar, and Gmail to help students manage coursework, deadlines, and schedules.
           </p>
           <div class="tech-pills">
-            <span>Node.js</span>
+            <span>Next.js</span>
             <span>TypeScript</span>
-            <span>LanceDB</span>
-            <span>Transformers.js</span>
-            <span>WebSocket</span>
-            <span>React</span>
-            <span>Express</span>
+            <span>Supabase</span>
+            <span>Claude API</span>
+            <span>Canvas LMS</span>
+            <span>Vercel</span>
           </div>
         </div>
         <div class="right">
-          <h4>Components</h4>
+          <h4>Integrations</h4>
           <ul class="features">
-            <li>brAIn &mdash; semantic memory with vector search</li>
-            <li>Agent Dashboard &mdash; real-time WebSocket monitoring</li>
-            <li>LOAD &mdash; lightweight agent overview</li>
+            <li>Canvas LMS &mdash; courses, assignments, grades</li>
+            <li>Google Calendar &mdash; schedule &amp; events</li>
+            <li>Gmail &mdash; email context</li>
           </ul>
           <h4 style="margin-top: 0.5rem;">Highlights</h4>
           <ul class="features">
-            <li>Local-first, no API keys required</li>
-            <li>Hybrid retrieval: semantic + knowledge graph</li>
-            <li>Obsidian-compatible markdown storage</li>
+            <li>Anthropic Managed Agents with 14 custom tools</li>
+            <li>Encrypted OAuth token storage via pgcrypto</li>
+            <li>Persistent sessions across browser closes</li>
           </ul>
         </div>
       </div>
@@ -1307,8 +1306,8 @@
     </div>
   </div>
 
-  <!-- DETAIL: Lux -->
-  <div class="detail-overlay" id="detail-lux">
+  <!-- DETAIL: CampusClaw -->
+  <div class="detail-overlay" id="detail-campusclaw">
     <div class="detail-backdrop"></div>
     <div class="detail-panel">
       <button class="detail-close">
@@ -1316,40 +1315,41 @@
       </button>
       <div class="detail-header">
         <div class="detail-title-group">
-          <h2>Lux</h2>
+          <h2>CampusClaw</h2>
           <div class="detail-status">
             <span class="dot"></span>
-            Active Development
+            Live &mdash; campusclaw.ai
           </div>
         </div>
       </div>
       <div class="detail-body">
         <div class="detail-left">
-          <p>A suite of AI agent tools for the OpenClaw framework. Lux provides semantic memory augmentation with biologically-inspired decay, knowledge graph integration, and real-time monitoring dashboards. Everything runs locally &mdash; no API keys required. Memory is stored as Obsidian-compatible markdown for full portability.</p>
+          <p>An AI academic companion for University of Oklahoma students, built on Anthropic's Claude Managed Agents. CampusClaw connects to Canvas LMS, Google Calendar, and Gmail to help students manage coursework, track deadlines, and stay organized. The agent uses 14 custom tools to interact with external services, with all OAuth tokens encrypted via pgcrypto and sessions that persist across browser closes.</p>
           <div class="tech-pills">
-            <span>Node.js</span>
+            <span>Next.js</span>
             <span>TypeScript</span>
-            <span>LanceDB</span>
-            <span>Transformers.js</span>
-            <span>WebSocket</span>
-            <span>React</span>
-            <span>Express</span>
+            <span>Supabase</span>
+            <span>Claude API</span>
+            <span>Canvas LMS</span>
+            <span>Google OAuth</span>
+            <span>Vercel</span>
+            <span>Tailwind CSS</span>
           </div>
         </div>
         <div class="detail-right">
-          <h4>Components</h4>
+          <h4>Architecture</h4>
           <ul>
-            <li>brAIn &mdash; semantic memory with vector search &amp; knowledge graphs</li>
-            <li>Agent Dashboard &mdash; real-time WebSocket monitoring</li>
-            <li>LOAD &mdash; lightweight agent overview dashboard</li>
+            <li>Three-layer: Next.js frontend, Managed Agent, custom tool executor</li>
+            <li>Persistent agent sessions stored in Supabase Postgres</li>
+            <li>Encrypted OAuth tokens &mdash; credentials never leave the server</li>
           </ul>
-          <h4>Highlights</h4>
+          <h4>Integrations</h4>
           <ul>
-            <li>Local-first &mdash; no API keys required</li>
-            <li>Biologically-inspired memory decay</li>
-            <li>Hybrid retrieval: semantic + knowledge graph</li>
-            <li>Obsidian-compatible markdown storage</li>
-            <li>Real-time dashboards via WebSocket</li>
+            <li>Canvas LMS &mdash; courses, assignments, grades, announcements</li>
+            <li>Google Calendar &mdash; schedule management &amp; event creation</li>
+            <li>Gmail &mdash; email context for academic communication</li>
+            <li>14 custom agent tools for third-party API calls</li>
+            <li>Row-level security with Supabase Auth</li>
           </ul>
         </div>
       </div>
@@ -1362,7 +1362,7 @@
     // Detail overlays
     const pairs = [
       ['.tile-pray', '#detail-pray'],
-      ['.tile-lux', '#detail-lux'],
+      ['.tile-campusclaw', '#detail-campusclaw'],
       ['.tile-supgrades', '#detail-supgrades'],
     ];
 
